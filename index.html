@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Closer OS</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%237b1d34'/><text y='.9em' font-size='70' x='15'>◈</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar">
+    <div class="logo-area">
+      <div class="logo-mark">
+        <div class="logo-gem">◈</div>
+        <div class="logo-text">CLOSER<span>OS</span></div>
+      </div>
+      <div class="logo-sub">Sales Operating System</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">◈</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('nueva')"><span class="nav-icon">+</span>Nueva llamada</div>
+      <div class="nav-item" onclick="showPage('llamadas')"><span class="nav-icon">◎</span>Llamadas</div>
+      <div class="nav-item" onclick="showPage('pipeline')"><span class="nav-icon">⋮</span>Pipeline</div>
+      <div class="nav-item" onclick="showPage('seguimientos')">
+        <span class="nav-icon">◷</span>Seguimientos
+        <span class="nav-badge" id="badge-fu" style="display:none">0</span>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Herramientas IA</div>
+      <div class="nav-item" onclick="showPage('battlecard')"><span class="nav-icon">⚔</span>Battlecard</div>
+      <div class="nav-item" onclick="showPage('weekly')"><span class="nav-icon">◑</span>Weekly Review</div>
+    </div>
+    <div class="sidebar-bottom">
+      <button class="btn btn-sm btn-ghost" style="width:100%;margin-bottom:8px;font-size:11px" onclick="configurarAPIKey()">⚙ API Key</button>
+      <div class="version">v4.0 · closer os</div>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="ph-row" style="margin-bottom:22px">
+        <div><div class="pt">Dashboard</div><div class="ps" id="dash-date"></div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-sm" onclick="showPage('weekly')">Weekly IA ↗</button>
+          <button class="btn btn-sm btn-ghost" onclick="exportCSV()">↓ CSV</button>
+        </div>
+      </div>
+      <div class="mg">
+        <div class="mc"><div class="mc-label">% Cierre</div><div class="mc-val green" id="m-cierre">—</div><div class="mc-sub" id="m-cierre-s"></div></div>
+        <div class="mc"><div class="mc-label">% Asistencia</div><div class="mc-val yellow" id="m-asist">—</div><div class="mc-sub" id="m-asist-s"></div></div>
+        <div class="mc"><div class="mc-label">% Calificadas</div><div class="mc-val rose" id="m-calif">—</div><div class="mc-sub" id="m-calif-s"></div></div>
+        <div class="mc"><div class="mc-label">Seguimientos hoy</div><div class="mc-val red" id="m-fu-hoy">0</div><div class="mc-sub">urgentes pendientes</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-title">Pipeline por etapa</div><div id="dash-pipe"></div></div>
+        <div class="card"><div class="card-title">Últimas llamadas</div><div id="dash-rec"></div></div>
+      </div>
+      <div class="card"><div class="card-title">Seguimientos urgentes</div><div id="dash-urg"></div></div>
+      <div class="card"><div class="card-title">Objeciones frecuentes</div><div id="dash-obj"></div></div>
+    </div>
+
+    <!-- NUEVA LLAMADA -->
+    <div id="page-nueva" class="page">
+      <div class="ph"><div class="pt">Nueva llamada</div><div class="ps">Registrá y analizá con IA</div></div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">Datos</div>
+          <div class="fg"><label>Nombre *</label><input id="f-nombre" placeholder="Ej: Juan García"/></div>
+          <div class="fr">
+            <div class="fg"><label>Fecha y hora</label><input id="f-fecha" type="datetime-local"/></div>
+            <div class="fg"><label>Resultado</label>
+              <select id="f-estado">
+                <option value="">Seleccionar...</option>
+                <option value="no_show">No show</option>
+                <option value="asistio_no_calif">No calificado</option>
+                <option value="calificado">Calificado</option>
+                <option value="objecion">Objeción / Seguimiento</option>
+                <option value="cerrado">Cerrado ✓</option>
+              </select>
+            </div>
+          </div>
+          <div class="fr">
+            <div class="fg"><label>Etapa</label>
+              <select id="f-etapa">
+                <option value="lead">Lead frío</option>
+                <option value="agendado">Agendado</option>
+                <option value="llamada" selected>Llamada hecha</option>
+                <option value="seguimiento">En seguimiento</option>
+                <option value="cerrado">Cerrado</option>
+              </select>
+            </div>
+            <div class="fg"><label>Monto ($)</label><input id="f-monto" type="number" placeholder="0"/></div>
+          </div>
+          <div class="fg"><label>Link grabación</label><input id="f-link" placeholder="https://..."/></div>
+          <div class="fg">
+            <label>Objeción principal</label>
+            <div class="obj-tags">
+              <button class="obj-tag" onclick="togObj(this,'precio')">Precio</button>
+              <button class="obj-tag" onclick="togObj(this,'tiempo')">Tiempo</button>
+              <button class="obj-tag" onclick="togObj(this,'pareja')">Consultarlo</button>
+              <button class="obj-tag" onclick="togObj(this,'confianza')">Confianza</button>
+              <button class="obj-tag" onclick="togObj(this,'urgencia')">Sin urgencia</button>
+              <button class="obj-tag" onclick="togObj(this,'noencaja')">No encaja</button>
+            </div>
+          </div>
+          <div class="fg"><label>Notas clave</label><textarea id="f-notas" placeholder="Situación, intereses, objeciones, feeling..."></textarea></div>
+          <div class="fg">
+            <label>Autoevaluación (1–10)</label>
+            <div class="score-row">
+              <input type="range" id="f-score" min="1" max="10" value="5" style="flex:1"
+                oninput="document.getElementById('f-score-v').textContent=this.value"/>
+              <div class="score-disp" id="f-score-v">5</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="guardar()">Guardar llamada</button>
+            <button class="btn" onclick="analizarIA()">Analizar con IA ↗</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-title">Transcripción (recomendado)</div>
+            <div class="fg" style="margin-bottom:5px">
+              <label>Pegá aquí — sin límite de extensión</label>
+              <textarea class="trans-area" id="f-trans"
+                placeholder="Zoom, Otter, Fireflies... Se procesa en bloques automáticamente."
+                oninput="updCC(this)"></textarea>
+              <div class="char-cnt" id="char-cnt">0 chars · ~0 min</div>
+            </div>
+          </div>
+          <div id="ai-out"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LLAMADAS -->
+    <div id="page-llamadas" class="page">
+      <div class="ph-row" style="margin-bottom:18px">
+        <div><div class="pt">Llamadas</div><div class="ps" id="calls-cnt">0 registradas</div></div>
+      </div>
+      <div class="filter-row">
+        <button class="fc active" onclick="setF('todos',this)">Todos</button>
+        <button class="fc" onclick="setF('cerrado',this)">Cerrados</button>
+        <button class="fc" onclick="setF('objecion',this)">Objeción</button>
+        <button class="fc" onclick="setF('calificado',this)">Calificados</button>
+        <button class="fc" onclick="setF('no_show',this)">No shows</button>
+        <button class="fc" onclick="setF('asistio_no_calif',this)">No calificados</button>
+      </div>
+      <div id="calls-list"></div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div id="page-pipeline" class="page">
+      <div class="ph"><div class="pt">Pipeline</div><div class="ps">Kanban de prospectos</div></div>
+      <div class="stats-row" id="pipe-stats"></div>
+      <div class="pb" id="pipe-board"></div>
+    </div>
+
+    <!-- SEGUIMIENTOS -->
+    <div id="page-seguimientos" class="page">
+      <div class="ph-row" style="margin-bottom:18px">
+        <div><div class="pt">Seguimientos</div><div class="ps">Ordenados por urgencia</div></div>
+        <button class="btn" onclick="genPlanIA()">Generar plan IA ↗</button>
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="setFuTab('pend',this)">Pendientes</button>
+        <button class="tab-btn" onclick="setFuTab('hechos',this)">Completados</button>
+      </div>
+      <div id="fu-list"></div>
+    </div>
+
+    <!-- BATTLECARD -->
+    <div id="page-battlecard" class="page">
+      <div class="ph"><div class="pt">Battlecard de objeciones</div><div class="ps">Scripts exactos para cada objeción — generados con tu historial</div></div>
+      <div style="display:flex;gap:8px;margin-bottom:18px">
+        <button class="btn btn-primary" onclick="genBattlecard()">Generar battlecard IA ↗</button>
+        <button class="btn btn-ghost" onclick="genBattlecardManual()">+ Manual</button>
+      </div>
+      <div id="bc-content"><div class="empty"><div class="empty-icon">⚔</div>Generá tu battlecard para ver los scripts</div></div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div id="page-weekly" class="page">
+      <div class="ph"><div class="pt">Weekly Review</div><div class="ps">Análisis de performance con recomendaciones IA</div></div>
+      <div class="tab-row">
+        <button class="tab-btn active" onclick="setWkTab('semana',this)">Esta semana</button>
+        <button class="tab-btn" onclick="setWkTab('mes',this)">Este mes</button>
+        <button class="tab-btn" onclick="setWkTab('total',this)">Total</button>
+      </div>
+      <div id="weekly-stats"></div>
+      <button class="btn btn-primary" style="margin-bottom:16px" onclick="genWeeklyIA()">Análisis IA ↗</button>
+      <div id="weekly-ai"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CHAT MODAL -->
+<div id="chat-modal" style="display:none" class="chat-wrap" onclick="if(event.target===this)cerrarChat()">
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <h3 id="chat-title">Copilot</h3>
+        <p id="chat-sub"></p>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="cerrarChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-msgs"></div>
+    <div class="chat-input-area">
+      <textarea id="chat-inp" placeholder="Preguntá sobre este prospecto..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+      <button class="chat-send" onclick="sendChat()">↑</button>
+    </div>
+  </div>
+</div>
+
+<!-- PREDICTOR MODAL -->
+<div id="pred-modal" style="display:none" class="pred-panel" onclick="if(event.target===this)cerrarPredictor()">
+  <div class="pred-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div><div style="font-size:15px;font-weight:500;color:var(--text)">Predictor de cierre</div><div id="pred-sub" style="font-size:11px;color:var(--text2)"></div></div>
+      <button class="btn btn-sm btn-ghost" onclick="cerrarPredictor()">✕</button>
+    </div>
+    <div class="pred-score"><div class="pred-pct" id="pred-pct">—</div><div class="pred-label" id="pred-lbl">Probabilidad de cierre</div></div>
+    <div id="pred-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
